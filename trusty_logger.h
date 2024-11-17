@@ -21,15 +21,13 @@
 #include <keymaster/logger.h>
 
 #define LOG_TAG "trusty_keymaster"
-#define KEYMASTER_LOG_LEVEL 0
+#define KEYMASTER_LOG_LEVEL WARNING_LVL
 
 namespace keymaster {
 
 class TrustyLogger : public Logger {
-  public:
-    static void initialize() {
-        set_instance(new TrustyLogger);
-    }
+public:
+    static void initialize() { set_instance(new (std::nothrow) TrustyLogger); }
 
     virtual int log_msg(LogLevel level, const char* fmt, va_list args) const {
         if (level < KEYMASTER_LOG_LEVEL) {
@@ -57,11 +55,10 @@ class TrustyLogger : public Logger {
             retval = fprintf(stderr, "%s (critical): ", LOG_TAG);
             break;
         }
-        retval += fprintf(stderr, fmt, args);
+        retval += vfprintf(stderr, fmt, args);
         retval += fprintf(stderr, "\n");
         return retval;
     }
 };
 
 }  // namespace keymaster
-
